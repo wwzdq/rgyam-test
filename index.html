@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+  <title>暗影光谱 · 人格阴暗面深层评估</title>
+  <!-- 移除了html2canvas库，不再需要保存结果功能 -->
+  <style>
+    /* ===== 深空紫灰 · 沉浸式阅读视觉 ===== */
+    :root {
+      --bg-gradient: linear-gradient(165deg, #0B121C 0%, #1A2533 100%);
+      --card-bg: rgba(20, 30, 44, 0.9);
+      --surface-deep: #111B26;
+      --primary-lavender: #B6ADFF;
+      --primary-soft: #9A8CFF;
+      --text-bright: #F0F4FA;
+      --text-subtle: #C6D0DB;
+      --border-soft: rgba(170, 160, 255, 0.25);
+      --radius-card: 32px;
+      --radius-btn: 48px;
+      --shadow-heavy: 0 20px 36px -12px rgba(0,0,0,0.7);
+      --font-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-serif);
+      background: var(--bg-gradient);
+      color: var(--text-bright);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* 卡片通用设计 */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 36px 32px;
+      box-shadow: var(--shadow-heavy);
+      transition: all 0.2s ease;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    h1, h2, h3 {
+      font-weight: 620;
+      letter-spacing: -0.012em;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      background: linear-gradient(to right, #FFFFFF, #D8D0FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #5A4E8C;
+      color: white;
+      font-size: 0.7rem;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .stat-panel {
+      background: rgba(0,0,0,0.25);
+      border-radius: 28px;
+      padding: 24px;
+      margin: 24px 0;
+      border-left: 6px solid var(--primary-lavender);
+    }
+
+    /* 按钮设计 */
+    .btn {
+      background: transparent;
+      border: 1.8px solid var(--primary-lavender);
+      color: var(--primary-lavender);
+      padding: 14px 26px;
+      border-radius: var(--radius-btn);
+      font-weight: 600;
+      font-size: 1rem;
+      transition: 0.18s;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      text-decoration: none;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-primary {
+      background: var(--primary-soft);
+      color: #0A0F1A;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: #C1B6FF;
+      transform: scale(1.02);
+    }
+
+    .btn-outline-light {
+      border-color: #8796A8;
+      color: var(--text-subtle);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+      margin-top: 32px;
+    }
+
+    .btn-row .btn {
+      flex: 1 1 180px;
+    }
+
+    /* 选项——垂直列 */
+    .options-vertical {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 32px 0 20px;
+    }
+
+    .radio-card {
+      background: rgba(10, 18, 28, 0.8);
+      border: 1px solid #2C3A4B;
+      border-radius: 24px;
+      padding: 16px 26px;
+      display: flex;
+      align-items: center;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+
+    .radio-card:hover {
+      background: #1F2E3F;
+      border-color: var(--primary-lavender);
+    }
+
+    .radio-card input[type="radio"] {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid #9AA6B2;
+      border-radius: 50%;
+      margin-right: 22px;
+      transition: 0.12s;
+      cursor: pointer;
+    }
+
+    .radio-card input[type="radio"]:checked {
+      border-color: var(--primary-soft);
+      background-color: var(--primary-soft);
+      box-shadow: 0 0 14px #B1A2FF;
+    }
+
+    .radio-card label {
+      flex: 1;
+      font-size: 1.08rem;
+      color: #EAF0F5;
+      font-weight: 450;
+      cursor: pointer;
+    }
+
+    .progress {
+      height: 10px;
+      background: #1E2C3A;
+      border-radius: 12px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #9D8CFF, #E0D7FF);
+      border-radius: 12px;
+    }
+
+    /* 报告区域——极度丰满，字体舒适 */
+    .report-container {
+      background: #0E1622;
+      border-radius: 28px;
+      padding: 32px 30px;
+      margin-bottom: 24px;
+      border: 1px solid #3A4458;
+    }
+
+    .dimension-section {
+      background: #101B26;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 24px;
+      border-left: 8px solid #8F85D9;
+    }
+
+    .tag {
+      background: #273649;
+      padding: 5px 18px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      color: #D8E2F0;
+      display: inline-block;
+      margin-right: 12px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #8A7FD6, transparent);
+      margin: 32px 0;
+      opacity: 0.35;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 28px 18px; }
+      h1 { font-size: 2rem; }
+      .btn-row { flex-direction: row; }
+      .btn { flex: 1; }
+    }
+
+    .footer-note {
+      font-size: 0.78rem;
+      color: #A0B3C9;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .privacy-block {
+      background: #0E1A24;
+      padding: 20px;
+      border-radius: 22px;
+      font-size: 0.9rem;
+      border-left: 5px solid #776BCC;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========= 首页：简介、特征、作答要求 ======== -->
+  <div id="homeScreen" class="screen active">
+    <div class="card">
+      <span class="badge">🧠 黑暗人格三角 · 专业整合</span>
+      <h1>暗影光谱</h1>
+      <p style="font-size:1.25rem; margin-bottom: 24px; color: #DCE5F0;">人格阴暗面自我探索</p>
+      
+      <div class="stat-panel">
+        <p style="margin-bottom: 12px;">🔬 <strong>编制依据</strong> · 黑暗人格三角理论、消极人格特质模型，参考《人格与社会心理学杂志》</p>
+        <p style="margin-bottom: 12px;">🧑 ‍⚕️ <strong>适用人群</strong> · 18周岁及以上成年人</p>
+        <p>🎯 <strong>核心用途</strong> · 网页版自我探索工具，非临床诊断依据</p>
+      </div>
+
+      <!-- 特征与作答要求 -->
+      <div style="margin: 24px 0;">
+        <h3 style="font-size:1.4rem; font-weight:600; margin-bottom: 12px;">⚡ 工具特征</h3>
+        <p style="color: var(--text-subtle); margin-bottom: 4px;">· 5大核心维度 × 50题，李克特5点计分</p>
+        <p style="color: var(--text-subtle); margin-bottom: 4px;">· 反向计分题内嵌，规则引擎自动评分</p>
+        <p style="color: var(--text-subtle); margin-bottom: 4px;">· 等级划分、维度解读、整体综合报告——完全依照专业文献</p>
+      </div>
+
+      <div class="privacy-block">
+        <p style="font-weight: 700; margin-bottom: 8px;">📌 作答引导与隐私</p>
+        <p>「请根据近6个月的真实状态如实作答，无需过度思考，每题仅选一个答案」</p>
+        <p style="margin-top: 14px; font-size: 0.85rem;">✓ 答题数据仅用于本次结果计算，计算完成后即时清除，不存储任何个人作答信息。<br>✓ 结果仅为自我探索参考，不构成专业医疗/心理诊断；若得分异常请咨询专业人士。</p>
+      </div>
+
+      <div style="margin-top: 40px; text-align: center;">
+        <button id="startQuizBtn" class="btn btn-primary" style="width: 80%; padding: 18px 12px; font-size: 1.15rem;">⏵ 开始深度评估</button>
+      </div>
+      <p class="footer-note">基于《人格与社会心理学杂志》研究框架 · 非临床工具</p>
+    </div>
+  </div>
+
+  <!-- ========= 答题页：一题一页，自动跳转 ========= -->
+  <div id="quizScreen" class="screen">
+    <div class="card">
+      <div class="progress">
+        <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      
+      <div id="questionHeader">
+        <span id="dimensionHint" style="background: #2A3649; padding: 6px 18px; border-radius: 40px; font-size: 0.8rem;"></span>
+        <h2 id="questionTitle" style="font-size: 1.7rem; line-height: 1.4; margin: 20px 0 16px;"></h2>
+      </div>
+
+      <div id="optionsGroup" class="options-vertical"></div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+        <button id="prevBtn" class="btn btn-outline-light" style="visibility: hidden;">← 上一题</button>
+        <button id="viewResultBtn" class="btn btn-primary" style="display: none;">📊 查看完整报告</button>
+        <span></span>
+      </div>
+      <p style="color: #9FB0C2; font-size: 0.8rem; margin-top: 16px;">点击选项自动进入下一题 · 最后请点击“查看完整报告”</p>
+    </div>
+  </div>
+
+  <!-- ========= 结果页：极度饱满报告 + 双按钮同行（更多测试/回到首页）======== -->
+  <div id="resultScreen" class="screen">
+    <div class="card" style="padding-bottom: 32px;">
+      <!-- 报告核心区——丰富、详细、无省略 -->
+      <div id="reportRichArea" class="report-container"></div>
+      
+      <!-- 双按钮同行布局：更多测试（外部链接），回到首页 -->
+      <div class="btn-row" style="display: flex; gap: 20px; justify-content: center; margin-top: 8px;">
+        <a id="moreTestBtn" href="https://xhslink.com/m/genPHyd6j0" target="_blank" class="btn btn-primary" style="flex: 1 1 200px;">🎲 更多测试</a>
+        <button id="backHomeBtn" class="btn btn-outline-light" style="flex: 1 1 200px;">🏠 回到首页</button>
+      </div>
+      <p class="footer-note" style="margin-top: 20px;">人格无优劣，觉察即自由 · 本报告基于专业量表生成</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --------------------------------------------------------------
+  // 完整题库 50题，5维度，反向计分已标注 (reverse: true)
+  // --------------------------------------------------------------
+  const questions = [
+    // 维度1: 马基雅维利主义 (1-10)
+    { text: "为了达到目的，我可以适当隐瞒或歪曲事实", dim: 1, reverse: false },
+    { text: "我认为人与人之间的合作本质是互相利用", dim: 1, reverse: false },
+    { text: "我不介意用'套路'让别人听从我的安排", dim: 1, reverse: false },
+    { text: "比起'真诚'，'实用'更重要", dim: 1, reverse: false },
+    { text: "我会刻意和有利用价值的人保持密切联系", dim: 1, reverse: false },
+    { text: "我很少对别人的困境产生真正的同情", dim: 1, reverse: true },   // R
+    { text: "只要能成功，偶尔牺牲他人利益也没关系", dim: 1, reverse: false },
+    { text: "我习惯在人际交往中观察对方的弱点，以备后用", dim: 1, reverse: false },
+    { text: "我不相信'无条件的善意'", dim: 1, reverse: false },
+    { text: "面对冲突时，我更倾向于'智取'而非'硬碰硬'", dim: 1, reverse: false },
+    // 维度2: 自恋型 (11-20)
+    { text: "我认为自己比大多数人更有才华 / 魅力", dim: 2, reverse: false },
+    { text: "我需要别人持续的赞美和关注才能满足", dim: 2, reverse: false },
+    { text: "我觉得自己的需求应该优先被满足", dim: 2, reverse: false },
+    { text: "我很难接受别人的批评，即使是合理的", dim: 2, reverse: true },  // R
+    { text: "我习惯成为人群中的焦点，否则会感到失落", dim: 2, reverse: false },
+    { text: "我认为自己值得特殊对待", dim: 2, reverse: false },
+    { text: "我很少反思自己的缺点", dim: 2, reverse: true },  // R
+    { text: "别人的成功会让我感到嫉妒或不甘", dim: 2, reverse: false },
+    { text: "我喜欢向别人展示自己的成就（即使是小事）", dim: 2, reverse: false },
+    { text: "我觉得大多数人都不如我懂行", dim: 2, reverse: false },
+    // 维度3: 精神病态 (21-30)
+    { text: "我有时会做一些冲动的事，不考虑后果", dim: 3, reverse: false },
+    { text: "我对他人的痛苦或悲伤感受不到强烈共鸣", dim: 3, reverse: true }, // R
+    { text: "我曾为了寻求刺激而做过冒险或违规的事", dim: 3, reverse: false },
+    { text: "我很难长期坚持做一件需要耐心的事", dim: 3, reverse: false },
+    { text: "我不觉得'欺骗别人'是严重的道德问题", dim: 3, reverse: false },
+    { text: "我容易被愤怒情绪控制，做出过激反应", dim: 3, reverse: false },
+    { text: "我对规则和权威缺乏敬畏心", dim: 3, reverse: false },
+    { text: "我很少为自己的错误感到自责", dim: 3, reverse: true }, // R
+    { text: "我喜欢看别人被我'拿捏'的样子", dim: 3, reverse: false },
+    { text: "我做事更凭感觉，而非理性判断", dim: 3, reverse: false },
+    // 维度4: 恶意倾向 (31-40)
+    { text: "看到别人遭遇不幸时，我会悄悄感到开心", dim: 4, reverse: true }, // R
+    { text: "我会刻意散播对我不利的人的负面消息", dim: 4, reverse: false },
+    { text: "我不介意'踩别人'来提升自己的地位", dim: 4, reverse: false },
+    { text: "别人比我好时，我会想办法让他出丑", dim: 4, reverse: false },
+    { text: "我会记恨伤害过我的人，伺机报复", dim: 4, reverse: false },
+    { text: "我乐于看到竞争对手失败", dim: 4, reverse: false },
+    { text: "我会故意给别人制造麻烦", dim: 4, reverse: true }, // R
+    { text: "我对'敌人'不会有任何心软", dim: 4, reverse: false },
+    { text: "我曾在背后说过别人的坏话并感到满足", dim: 4, reverse: false },
+    { text: "我认为'以牙还牙'是合理的", dim: 4, reverse: false },
+    // 维度5: 情感淡漠 (41-50)
+    { text: "我很少对人产生强烈的情感（爱、恨等）", dim: 5, reverse: false },
+    { text: "我不喜欢和别人建立深度亲密关系", dim: 5, reverse: false },
+    { text: "别人的情绪波动很难影响到我", dim: 5, reverse: false },
+    { text: "我觉得'孤独'是常态，并不难受", dim: 5, reverse: false },
+    { text: "我很少主动关心别人的生活", dim: 5, reverse: true }, // R
+    { text: "我对集体活动或社交场合毫无兴趣", dim: 5, reverse: false },
+    { text: "我很难信任别人，也不想被别人信任", dim: 5, reverse: false },
+    { text: "我对自己的生活也缺乏热情", dim: 5, reverse: true }, // R
+    { text: "我不介意长期独处，甚至更享受", dim: 5, reverse: false },
+    { text: "别人的赞美或批评对我影响不大", dim: 5, reverse: false }
+  ];
+
+  // 维度名称
+  const dimNames = {
+    1: "马基雅维利主义（权谋倾向）",
+    2: "自恋型（自我中心）",
+    3: "精神病态（冲动与无情）",
+    4: "恶意倾向（主动伤害意图）",
+    5: "情感淡漠（人际疏离）"
+  };
+
+  // 用户答案存储
+  let userAnswers = new Array(50).fill(null);
+  let currentIndex = 0;
+
+  // 反向计分转换
+  function reverseScore(val) {
+    return 6 - val;
+  }
+
+  // 计算各维度原始分
+  function computeDimensionScores() {
+    let dimScores = {1:0, 2:0, 3:0, 4:0, 5:0};
+    for (let i = 0; i < userAnswers.length; i++) {
+      if (userAnswers[i] === null) continue;
+      let ans = userAnswers[i];
+      let q = questions[i];
+      let finalScore = q.reverse ? reverseScore(ans) : ans;
+      dimScores[q.dim] += finalScore;
+    }
+    return dimScores;
+  }
+
+  // 维度等级
+  function getDimLevel(score) {
+    if (score <= 20) return "低倾向";
+    if (score <= 35) return "中倾向";
+    return "高倾向";
+  }
+
+  // 总分等级
+  function getTotalLevel(total) {
+    if (total <= 90) return "健康水平";
+    if (total <= 150) return "轻度倾向";
+    if (total <= 200) return "中度倾向";
+    return "高度倾向";
+  }
+
+  // -------------------------------------------------------------
+  // 丰沛、饱满的报告——严格按照文档第五部分+第四部分，毫无删减
+  // -------------------------------------------------------------
+
+  // 整体等级核心结论 (详细)
+  function totalCoreConclusion(level) {
+    if (level === "健康水平") return "人格阴暗面整体处于「隐性状态」，个人以积极人格特质为核心（真诚、共情、理性、有责任感），5个维度均以低倾向为主，无任何维度达到中高倾向；阴暗特质仅在极端压力下可能短暂闪现，但不会形成稳定行为模式，对生活无任何负面影响。";
+    if (level === "轻度倾向") return "人格阴暗面处于「场景化显性状态」，仅在特定触发条件（如压力过载、遭遇不公、激烈竞争、被他人伤害）下短暂显现，无高倾向维度，多为1-2个维度中倾向、其余维度低倾向；阴暗特质是'情境性反应'而非稳定人格，日常状态下仍以积极特质为主，对整体生活、人际无实质性影响。";
+    if (level === "中度倾向") return "人格阴暗面处于「高频显性状态」，存在2-3个高倾向维度，其余维度多为中倾向；阴暗特质已从'场景化反应'转化为'半稳定行为模式'，在日常场景中频繁显现，对生活、人际、职业产生实质性负面影响（如人际矛盾增多、职业发展受阻、自我心理内耗），但仍有自我调整的意识与能力，未达到人格障碍程度。";
+    return "人格阴暗面处于「稳定显性状态」，3个及以上维度为高倾向，整体消极特质已形成'稳定行为模式'；阴暗特质不仅严重影响自身生活质量（如人际完全破裂、职业危机、长期心理痛苦），还可能对他人权益造成实质性伤害（如散播谣言、故意破坏、冲动伤人），部分行为可能触及道德/法律底线，自我调整能力薄弱。";
+  }
+
+  // 典型行为与心理特征（各等级）
+  function typicalBehavior(level) {
+    if (level === "健康水平") {
+      return "① 人际互动：习惯以真诚、包容的态度对待他人，团队合作中主动分享功劳、承担责任，遇到分歧时优先沟通而非指责；能敏锐感知他人情绪变化，主动提供支持，身边人评价'温暖、可靠、值得信任'，人际关系网络稳定且优质。② 决策与行为：做事有规划、守规则，重视过程的公平性与他人感受，不会为了结果牺牲道德底线；情绪管理能力强，即使遭遇挫折也能理性应对。③ 自我认知：对自身优缺点有清晰、客观的认知，自尊水平稳定，能接纳自己的不完美；对生活与未来充满热情，内心状态平和充实。";
+    }
+    if (level === "轻度倾向") {
+      return "① 触发场景下的表现：职场晋升失败后可能短暂对成功者产生嫉妒（自恋/恶意倾向闪现）；被朋友误解或欺骗后，会有'刻意疏远''不想帮忙'的冷漠反应（情感淡漠闪现）；面对复杂竞争时可能会考虑'适度套路'（马基雅维利主义闪现），但最终会因道德感放弃。② 日常状态：大部分时间保持真诚、理性的行为模式，人际关系和谐；偶尔的阴暗想法仅停留在思维层面，不会付诸行动，且事后会自我反思。③ 心理机制：阴暗特质的核心是'自我保护'而非主动伤害——如压力下的自我中心是为了避免情绪耗竭，本质是正常的心理防御。";
+    }
+    if (level === "中度倾向") {
+      return "① 人际互动：频繁因高倾向特质引发冲突——如高自恋者在团队中抢功、否定他人意见，导致同事不愿合作；高马基雅维利主义者的'功利性交往'被他人察觉，逐渐被孤立；身边人评价'太自我/心机重/不好相处'，人际关系呈现不稳定、易破裂状态。② 决策与行为：阴暗特质已从想法转化为部分行动——如高精神病态者会因冲动与他人争吵，事后虽后悔但仍会反复；行为模式核心是'自我优先'，忽视他人感受，但仍有底线。③ 心理状态：长期处于矛盾与内耗中，一方面能意识到自己的行为有问题，产生自责焦虑；另一方面难以控制阴暗特质显现，形成'想改但改不掉'的无力感，对生活热情有所下降。";
+    }
+    return "① 人际互动：人际关系呈现'全面破裂'状态——因长期的操纵、伤害、自我中心，家人、朋友、同事多选择远离，仅剩下少数利益相关者；行为上毫无共情，看到他人痛苦无动于衷甚至幸灾乐祸，被指责时激烈反击（如辱骂、报复）。② 决策与行为：阴暗特质完全主导行为，且无底线意识——如高精神病态者可能因冲动做出违规行为（职场舞弊、酒后滋事），高恶意倾向者会主动散播他人隐私、破坏他人职业，行为后无自责感，反而将责任归咎于他人。③ 心理状态：长期处于负面情绪闭环，内心充满愤怒、嫉妒、怨恨；对生活毫无热情，自我认知扭曲，不认为自己有问题，反而觉得'是世界对我不公'。";
+  }
+
+  // 专业发展与调整建议（整体等级）
+  function totalAdvice(level) {
+    if (level === "健康水平") {
+      return "特质保持：无需刻意调整人格核心，继续维系'真诚+理性'的行为模式，这是社交、职业发展的核心优势。风险防范：适当补充'基础自保技巧'，如识别他人的功利性交往信号、明确自身人际边界，避免在复杂环境中因过度善良被利用。自我提升：可针对性学习沟通技巧、冲突化解方法，让积极特质发挥更大价值。";
+    }
+    if (level === "轻度倾向") {
+      return "自我觉察训练：建立'情绪-场景日记'，记录每次阴暗特质闪现的触发场景、情绪、想法、行为，通过记录找到规律。针对性微调：针对中倾向维度做轻度调整，如中倾向自恋者可在每次想'炫耀成就'时，转而倾听他人的经历。压力疏导：建议建立稳定的压力释放渠道（每周3次运动、定期倾诉），减少压力过载导致的特质失控。认知调整：明确人格无绝对好坏，轻度阴暗特质是正常的心理组成部分，关键是'察觉+不付诸行动+反思'。";
+    }
+    if (level === "中度倾向") {
+      return "核心维度突破：将2-3个高倾向维度作为优先调整目标，制定具体可操作的周计划（如冲动者记录触发事件、延迟决策）。人际修复：针对因自身特质伤害的人，尝试真诚沟通，重建人际信任；同时主动远离会强化阴暗特质的环境。共情与边界训练：每天花10分钟观察他人情绪，提升共情；明确'自身需求'与'他人权益'的边界，设定行为准则。专业支持：若自我调整1-3个月无明显效果，建议寻求专业心理咨询师，通过认知行为治疗（CBT）识别扭曲思维。自我接纳：避免全盘否定自己，控制阴暗面的负面影响，发挥特质的积极价值。";
+    }
+    return "紧急专业干预：立即联系正规心理机构或医院心理科，寻求认知行为治疗（CBT）或辩证行为治疗（DBT）；若伴随严重情绪问题需药物辅助。行为约束机制：环境隔离（暂时远离高风险场景），他人监督，底线设定（写出'绝对不能做的事'）。基础自我调节（在专业指导下）：情绪管理（478呼吸法），共情培养（从动物共情开始），正向行为强化。社会支持系统重建：在咨询师引导下逐步修复重要人际关系，避免孤立。长期调整预期：中度倾向调整需1-2年，关键是坚持治疗+持续觉察+正向积累。";
+  }
+
+  // ===== 维度详细解读（文档第四部分 详细内容）=====
+  function dimDetailedInterpretation(dim, level) {
+    const lib = {
+      1: {
+        "低倾向": "人际交往重真诚与公平，道德感强，不认同也不擅长使用权谋；但在复杂竞争环境中易缺乏自保意识，容易被他人利用。",
+        "中倾向": "具备现实的生存智慧，能在关键场景（如职场竞争）适度运用策略，且不突破道德底线；能平衡'实用'与'真诚'，是健康的社交能力体现。",
+        "高倾向": "过度重视结果而忽视过程与他人感受，习惯操纵、算计他人；长期易导致人际关系疏离，他人逐渐察觉其功利性，最终陷入'孤独的成功'或持续的人际冲突。"
+      },
+      2: {
+        "低倾向": "自我认知客观，能接纳自身优缺点，不依赖他人评价，共情能力强；但易缺乏自信，在决策与社交中过度妥协，忽视自身需求。",
+        "中倾向": "有适度的自我认同，希望得到他人认可但不刻意强求，能接受合理批评；属于健康的自尊范畴，在竞争中能保持积极心态。",
+        "高倾向": "自我价值感完全依赖外部反馈，对批评极度敏感（愤怒/否认），习惯抢占焦点、忽视他人需求；易引发人际矛盾，长期因'理想化自我'与现实的差距产生心理落差。"
+      },
+      3: {
+        "低倾向": "共情能力强，能有效控制冲动，重视规则与他人感受，行为理性；但在面对不公与伤害时易过度隐忍，缺乏主动反抗的意识与能力。",
+        "中倾向": "偶尔会有冲动行为，对他人痛苦有基本共情，不会刻意违反规则；冲动后能进行自我反思，属于正常的情绪与行为波动。",
+        "高倾向": "显著缺乏共情（对他人痛苦无动于衷），频繁冲动行事且不考虑后果，漠视规则与道德；易因行为不当伤害他人/自身利益，面临人际破裂、职业危机等问题。"
+      },
+      4: {
+        "低倾向": "内心善良，无主动伤害他人的意图，乐于看到他人成功，人际关系和谐；但在遭遇他人伤害时，易因过度包容而反复被欺负，缺乏边界防御能力。",
+        "中倾向": "偶尔会对讨厌的人产生负面想法，但不会付诸行动；能通过自我调节化解内心敌意，属于正常的情绪宣泄，不会对人际造成影响。",
+        "高倾向": "频繁产生主动伤害他人的意图，且可能付诸行动（如散播谣言、故意破坏他人计划、伺机报复）；内心充满敌意，长期处于'与他人对抗'状态，还会引发自身焦虑、抑郁。"
+      },
+      5: {
+        "低倾向": "情感丰富，能感知并表达自身情绪，乐于与人建立深度亲密关系，对生活充满热情；但易因过度投入情感、过度共情他人，导致自身情绪耗竭。",
+        "中倾向": "情感反应适度，不排斥社交但也需要独处空间，能维持稳定的浅/中度人际关系，对生活有基本热情；属于健康的'人际平衡'。",
+        "高倾向": "情感麻木，无法与他人建立深度情感连接，对生活、爱好、未来均缺乏兴趣；长期处于孤独封闭状态，易陷入抑郁、自我否定，也会让身边人感到'难以接近'，逐渐失去人际支持。"
+      }
+    };
+    return lib[dim][level] || "特质表现适中。";
+  }
+
+  function dimProfessionalAdvice(dim, level) {
+    const adv = {
+      1: {
+        "低倾向": "学习边界感建立与基础社交策略，明确自己的核心利益，避免无底线妥协、被他人利用。",
+        "中倾向": "保持现有状态，在复杂场景中坚守道德底线，避免因功利需求过度放大权谋倾向。",
+        "高倾向": "尝试共情练习（换位思考他人行为感受），减少'工具化思维'；在人际交往中设定'道德底线'，避免为了目标牺牲他人核心利益。"
+      },
+      2: {
+        "低倾向": "开展自我肯定训练（每天记录1-2个自己的优点/成就），明确自身核心需求，在决策中减少过度妥协。",
+        "中倾向": "保持自我认知的客观性，定期反思自身行为，避免因短期成功过度膨胀自我。",
+        "高倾向": "进行自我接纳练习（正视并记录自身缺点，接受不完美的自己）；减少对外界赞美的依赖，通过完成具体事建立内在自我价值感；学习倾听他人意见。"
+      },
+      3: {
+        "低倾向": "学习合理反抗技巧，在面对不公与伤害时，用理性方式表达自身立场，避免过度隐忍。",
+        "中倾向": "找到自己的冲动触发点（如愤怒、烦躁），提前设定应对方式（如离开现场、深呼吸），做好日常情绪疏导。",
+        "高倾向": "优先进行冲动控制训练（遇事延迟10秒再做决策）；尝试共情培养；若冲动行为频繁且无法自我约束，建议立即寻求专业心理咨询。"
+      },
+      4: {
+        "低倾向": "学习边界防御训练，明确自己的人际底线，对他人的伤害行为及时做出理性反击，避免过度包容。",
+        "中倾向": "找到负面情绪的合理宣泄方式，避免将敌意积压在内心，防止因情绪积累转化为主动伤害行为。",
+        "高倾向": "进行敌意化解练习（通过运动、写作、倾诉宣泄负面情绪，分析敌意的根源）；建立'伤害止损'意识；若敌意无法自我调节，寻求专业心理咨询。"
+      },
+      5: {
+        "低倾向": "学习情感边界建立，避免过度共情他人的情绪，学会'拒绝他人的情感绑架'，做好自身情绪的保护，防止情绪耗竭。",
+        "中倾向": "保持现有的人际平衡，对重要的家人、朋友主动维系关系，避免因长期疏离导致情感连接淡化。",
+        "高倾向": "开展情感激活练习（从微小的事开始培养兴趣，如养花、听音乐；主动与信任的人分享日常感受）；逐步尝试轻度社交，避免过度封闭。"
+      }
+    };
+    return adv[dim][level] || "保持自我觉察，接纳特质。";
+  }
+
+  // ---------- 渲染极度饱满报告 ----------
+  function renderRichReport() {
+    const dimScores = computeDimensionScores();
+    const totalScore = Object.values(dimScores).reduce((a,b)=>a+b,0);
+    const totalLevel = getTotalLevel(totalScore);
+    const container = document.getElementById('reportRichArea');
+    container.innerHTML = '';
+
+    // ---- 1. 整体得分 + 等级 + 核心结论 + 典型行为 + 整体建议 ----
+    let html = `<div style="margin-bottom: 32px;">
+                  <span class="tag" style="background:#6C5FA7;">📊 综合评估</span>
+                  <h2 style="font-size: 2rem; margin: 16px 0 8px; color: #E3D9FF;">${totalScore}<span style="font-size: 1.2rem; color: #B9C8E0;"> /250</span></h2>
+                  <div style="background: #17212B; border-radius: 28px; padding: 24px;">
+                    <p style="font-size: 1.3rem; font-weight: 700; margin-bottom: 8px;">等级：${totalLevel}</p>
+                    <p style="color: #C0D0E0; margin-bottom: 18px;">${totalCoreConclusion(totalLevel)}</p>
+                    <span class="tag">🧬 典型行为与心理特征</span>
+                    <p style="margin-top: 10px; color: #D3E0F0; line-height: 1.7;">${typicalBehavior(totalLevel)}</p>
+                    <span class="tag" style="margin-top: 20px; background:#3A4C62;">📌 专业发展与调整建议</span>
+                    <p style="margin-top: 10px; color: #D3E0F0;">${totalAdvice(totalLevel)}</p>
+                  </div>
+                </div>`;
+
+    // ---- 2. 各维度详细解读（得分、等级、详细解读、专业建议）----
+    html += `<div class="divider"></div><h3 style="font-size:1.8rem; font-weight:600; margin-bottom: 24px;">🧩 五大核心维度剖面</h3>`;
+    for (let d = 1; d <= 5; d++) {
+      let score = dimScores[d];
+      let level = getDimLevel(score);
+      html += `<div class="dimension-section">
+                  <div style="display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline;">
+                    <h4 style="font-size:1.5rem; font-weight:600; color: #DCD7FF; margin-bottom: 10px;">${dimNames[d]}</h4>
+                  </div>
+                  <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 16px;">
+                    <span class="tag" style="background: #3F3D6B;">得分：${score} · ${level}</span>
+                  </div>
+                  <p style="background: #0F1820; padding: 18px; border-radius: 18px; margin-bottom: 20px; color: #E1ECF5; font-size:1.02rem;"><span style="font-weight: 800; color:#BDB2FF;">⤏ 得分解读</span>  ${dimDetailedInterpretation(d, level)}</p>
+                  <div style="background: #14222E; padding: 18px; border-radius: 18px;">
+                    <span style="font-weight: 800; color:#BDB2FF;">⤏ 专业建议</span>
+                    <p style="margin-top: 10px; color: #E0EAF5;">${dimProfessionalAdvice(d, level)}</p>
+                  </div>
+                </div>`;
+    }
+
+    // ---- 3. 整体综合解读（细化）和最终整体建议----
+    html += `<div class="divider"></div>
+             <div style="background: #101D29; border-radius: 28px; padding: 28px;">
+                <span class="tag" style="background:#5B4E8A;">📋 整体综合深度解读</span>
+                <h3 style="font-size:1.6rem; margin: 20px 0 8px; color: #EADDFF;">${totalLevel} · 综合特征</h3>
+                <p style="color: #D4E2F0; margin-bottom: 18px;">${totalCoreConclusion(totalLevel)}</p>
+                <span class="tag" style="background:#2C4056;">🎭 典型行为侧写</span>
+                <p style="margin-top: 10px; color: #D0DEF0;">${typicalBehavior(totalLevel)}</p>
+                <span class="tag" style="background:#2C4056; margin-top: 22px;">🧭 整体调整方向</span>
+                <p style="margin-top: 10px; color: #D0DEF0; font-size:1.04rem;">${totalAdvice(totalLevel)}</p>
+                <p style="margin-top: 24px; font-style: italic; color: #ACBE D0;">—— 人格特质无绝对好坏，深度觉察是转化的开始。</p>
+             </div>`;
+
+    container.innerHTML = html;
+  }
+
+  // ---------- 答题导航 ----------
+  const homeScreen = document.getElementById('homeScreen');
+  const quizScreen = document.getElementById('quizScreen');
+  const resultScreen = document.getElementById('resultScreen');
+  const startBtn = document.getElementById('startQuizBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const viewResultBtn = document.getElementById('viewResultBtn');
+  const progressFill = document.getElementById('progressFill');
+  const qTitle = document.getElementById('questionTitle');
+  const dimHint = document.getElementById('dimensionHint');
+  const optGroup = document.getElementById('optionsGroup');
+
+  startBtn.addEventListener('click', ()=>{
+    userAnswers = new Array(50).fill(null);
+    currentIndex = 0;
+    renderQuestion(0);
+    homeScreen.classList.remove('active');
+    quizScreen.classList.add('active');
+    resultScreen.classList.remove('active');
+  });
+
+  function renderQuestion(index) {
+    const q = questions[index];
+    qTitle.innerText = q.text;
+    dimHint.innerText = dimNames[q.dim];
+    progressFill.style.width = `${((index+1)/50)*100}%`;
+
+    let optsHtml = '';
+    const optLabels = ['完全不符合', '不太符合', '一般', '比较符合', '完全符合'];
+    for (let i=1; i<=5; i++) {
+      let checked = (userAnswers[index] === i) ? 'checked' : '';
+      optsHtml += `<div class="radio-card" onclick="selectOption(${index}, ${i})">
+                      <input type="radio" name="opt" id="opt_${i}" value="${i}" ${checked}>
+                      <label for="opt_${i}">${optLabels[i-1]}</label>
+                    </div>`;
+    }
+    optGroup.innerHTML = optsHtml;
+
+    prevBtn.style.visibility = index === 0 ? 'hidden' : 'visible';
+    viewResultBtn.style.display = index === 49 ? 'inline-block' : 'none';
+  }
+
+  window.selectOption = function(index, val) {
+    userAnswers[index] = val;
+    if (index < 49) {
+      currentIndex = index + 1;
+      renderQuestion(currentIndex);
+    } else {
+      viewResultBtn.style.display = 'inline-block';
+    }
+  };
+
+  prevBtn.addEventListener('click', ()=>{
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion(currentIndex);
+    }
+  });
+
+  viewResultBtn.addEventListener('click', ()=>{
+    if (userAnswers[49] === null) {
+      alert('请完成最后一题');
+      return;
+    }
+    renderRichReport();
+    quizScreen.classList.remove('active');
+    resultScreen.classList.add('active');
+  });
+
+  document.getElementById('backHomeBtn').addEventListener('click', ()=>{
+    resultScreen.classList.remove('active');
+    homeScreen.classList.add('active');
+  });
+
+  // 更多测试按钮已为<a>链接，无需额外JS
+
+</script>
+</body>
+</html>
